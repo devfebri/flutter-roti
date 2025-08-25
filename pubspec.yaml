@@ -1,0 +1,31 @@
+name: app_putri
+description: "A new Flutter project."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.7.2
+
+dependencies:
+  card_loading: ^0.3.2
+  fl_chart: ^0.60.0
+  flutter:
+    sdk: flutter
+  flutter_easyloading: ^3.0.5
+  get: ^4.7.2
+  get_cli: ^1.9.1
+  sp_util: ^2.0.3
+  image_picker: ^0.8.7
+  file_selector: ^1.0.3
+  http: ^1.2.1
+  url_launcher: ^6.2.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - images/
