@@ -1023,38 +1023,40 @@ class _LaporanKiosViewState extends State<LaporanKiosView> {
                             ),
                           ),
                           DataCell(
-                            Tooltip(
-                              message: transaksiRoti.isNotEmpty && transaksiRoti is List
-                                  ? transaksiRoti.map((item) {
-                                      final namaRoti = item['nama_roti']?.toString() ?? 
-                                          item['roti']?['nama_roti']?.toString() ?? 'Produk';
-                                      final rasaRoti = item['rasa_roti']?.toString() ?? 
-                                          item['roti']?['rasa_roti']?.toString() ?? '';
-                                      final jumlah = item['jumlah']?.toString() ?? '0';
-                                      
-                                      return '$namaRoti${rasaRoti.isNotEmpty ? ' ($rasaRoti)' : ''} x$jumlah';
-                                    }).join('\n')
-                                  : 'N/A',
+                            GestureDetector(
+                              onTap: () => _showProdukDetail(context, transaksiRoti),
                               child: Container(
                                 width: 180,
-                                child: Text(
-                                  transaksiRoti.isNotEmpty && transaksiRoti is List
-                                      ? () {
-                                          if (transaksiRoti.length == 1) {
-                                            final item = transaksiRoti[0];
-                                            final namaRoti = item['nama_roti']?.toString() ?? 
-                                                item['roti']?['nama_roti']?.toString() ?? 'Produk';
-                                            final rasaRoti = item['rasa_roti']?.toString() ?? 
-                                                item['roti']?['rasa_roti']?.toString() ?? '';
-                                            final jumlah = item['jumlah']?.toString() ?? '0';
-                                            return '$namaRoti${rasaRoti.isNotEmpty ? ' ($rasaRoti)' : ''} x$jumlah';
-                                          } else {
-                                            return '${transaksiRoti.length} produk (hover untuk detail)';
-                                          }
-                                        }()
-                                      : 'N/A',
-                                  style: const TextStyle(fontSize: 12),
-                                  overflow: TextOverflow.ellipsis,
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        transaksiRoti.isNotEmpty && transaksiRoti is List
+                                            ? () {
+                                                if (transaksiRoti.length == 1) {
+                                                  final item = transaksiRoti[0];
+                                                  final namaRoti = item['nama_roti']?.toString() ?? 
+                                                      item['roti']?['nama_roti']?.toString() ?? 'Produk';
+                                                  final rasaRoti = item['rasa_roti']?.toString() ?? 
+                                                      item['roti']?['rasa_roti']?.toString() ?? '';
+                                                  final jumlah = item['jumlah']?.toString() ?? '0';
+                                                  return '$namaRoti${rasaRoti.isNotEmpty ? ' ($rasaRoti)' : ''} x$jumlah';
+                                                } else {
+                                                  return '${transaksiRoti.length} produk';
+                                                }
+                                              }()
+                                            : 'N/A',
+                                        style: const TextStyle(fontSize: 12),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    if (transaksiRoti.isNotEmpty && transaksiRoti is List && transaksiRoti.length > 1)
+                                      const Icon(
+                                        Icons.info_outline,
+                                        size: 16,
+                                        color: Colors.blue,
+                                      ),
+                                  ],
                                 ),
                               ),
                             ),
@@ -1341,5 +1343,80 @@ class _LaporanKiosViewState extends State<LaporanKiosView> {
       print('Error parsing date: $dateString - $e');
       return dateString; // Return original string if parsing fails
     }
+  }
+
+  void _showProdukDetail(BuildContext context, List<dynamic> transaksiRoti) {
+    if (transaksiRoti.isEmpty) return;
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Detail Produk'),
+          content: Container(
+            width: double.maxFinite,
+            child: ListView.builder(
+              shrinkWrap: true,
+              itemCount: transaksiRoti.length,
+              itemBuilder: (context, index) {
+                final item = transaksiRoti[index];
+                final namaRoti = item['nama_roti']?.toString() ?? 
+                    item['roti']?['nama_roti']?.toString() ?? 'Produk';
+                final rasaRoti = item['rasa_roti']?.toString() ?? 
+                    item['roti']?['rasa_roti']?.toString() ?? '';
+                final jumlah = item['jumlah']?.toString() ?? '0';
+                final hargaSatuan = controller.formatCurrency(
+                  item['harga_satuan'] ?? 0
+                );
+                final totalNilaiItem = controller.formatCurrency(
+                  item['total_nilai_item'] ?? 0
+                );
+
+                return Card(
+                  margin: const EdgeInsets.symmetric(vertical: 4),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '$namaRoti${rasaRoti.isNotEmpty ? ' ($rasaRoti)' : ''}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text('Jumlah: $jumlah'),
+                            Text('@ $hargaSatuan'),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Subtotal: $totalNilaiItem',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.green,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Tutup'),
+            ),
+          ],
+        );
+      },
+    );
   }
 }
