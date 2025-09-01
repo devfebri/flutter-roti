@@ -120,7 +120,7 @@ class LaporanProviderFixed extends GetConnect {
   }) async {
     final token = SpUtil.getString('token');
 
-    final queryParams = <String, String>{
+    final bodyData = <String, String>{
       'periode': periode,
       if (tanggalMulai != null) 'tanggal_mulai': tanggalMulai,
       if (tanggalSelesai != null) 'tanggal_selesai': tanggalSelesai,
@@ -128,19 +128,34 @@ class LaporanProviderFixed extends GetConnect {
 
     final uri = Uri.parse(
       '${getBaseUrl()}/laporan/penjualan',
-    ).replace(queryParameters: queryParams);
-
-    final response = await http.get(
-      uri,
-      headers: {'Authorization': 'Bearer $token', 'Accept': 'application/json'},
     );
+
+    print('=== Penjualan Report Debug ===');
+    print('URL: $uri');
+    print('Token: ${token?.substring(0, 20)}...');
+    print('Body Data: $bodyData');
+
+    final response = await http.post(
+      uri,
+      headers: {
+        'Authorization': 'Bearer $token', 
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode(bodyData),
+    );
+
+    print('Status Code: ${response.statusCode}');
+    print('Response Body: ${response.body}');
 
     if (response.statusCode == 200) {
       final body = jsonDecode(response.body);
       return body['data'] ?? {};
     } else {
+      print('Error getting penjualan report: ${response.statusCode}');
+      print('Response body: ${response.body}');
       throw Exception(
-        'Gagal mengambil laporan penjualan: ${response.statusCode}',
+        'Gagal mengambil laporan penjualan: ${response.statusCode} - ${response.body}',
       );
     }
   }
