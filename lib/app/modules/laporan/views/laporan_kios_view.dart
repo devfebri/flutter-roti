@@ -937,12 +937,7 @@ class _LaporanKiosViewState extends State<LaporanKiosView> {
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
-            DataColumn(
-              label: Text(
-                'Total Item',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ),
+           
             DataColumn(
               label: Text(
                 'Tanggal',
@@ -952,6 +947,19 @@ class _LaporanKiosViewState extends State<LaporanKiosView> {
             DataColumn(
               label: Text(
                 'Kasir',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            
+            DataColumn(
+              label: Text(
+                'Produk',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+             DataColumn(
+              label: Text(
+                'Total Item',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -997,7 +1005,7 @@ class _LaporanKiosViewState extends State<LaporanKiosView> {
                                   'Customer',
                             ),
                           ),
-                          DataCell(Text('$totalItem item')),
+                          
                           DataCell(
                             Text(
                               _formatDatePO(
@@ -1014,6 +1022,44 @@ class _LaporanKiosViewState extends State<LaporanKiosView> {
                                   'N/A',
                             ),
                           ),
+                          DataCell(
+                            Tooltip(
+                              message: transaksiRoti.isNotEmpty && transaksiRoti is List
+                                  ? transaksiRoti.map((item) {
+                                      final namaRoti = item['nama_roti']?.toString() ?? 
+                                          item['roti']?['nama_roti']?.toString() ?? 'Produk';
+                                      final rasaRoti = item['rasa_roti']?.toString() ?? 
+                                          item['roti']?['rasa_roti']?.toString() ?? '';
+                                      final jumlah = item['jumlah']?.toString() ?? '0';
+                                      
+                                      return '$namaRoti${rasaRoti.isNotEmpty ? ' ($rasaRoti)' : ''} x$jumlah';
+                                    }).join('\n')
+                                  : 'N/A',
+                              child: Container(
+                                width: 180,
+                                child: Text(
+                                  transaksiRoti.isNotEmpty && transaksiRoti is List
+                                      ? () {
+                                          if (transaksiRoti.length == 1) {
+                                            final item = transaksiRoti[0];
+                                            final namaRoti = item['nama_roti']?.toString() ?? 
+                                                item['roti']?['nama_roti']?.toString() ?? 'Produk';
+                                            final rasaRoti = item['rasa_roti']?.toString() ?? 
+                                                item['roti']?['rasa_roti']?.toString() ?? '';
+                                            final jumlah = item['jumlah']?.toString() ?? '0';
+                                            return '$namaRoti${rasaRoti.isNotEmpty ? ' ($rasaRoti)' : ''} x$jumlah';
+                                          } else {
+                                            return '${transaksiRoti.length} produk (hover untuk detail)';
+                                          }
+                                        }()
+                                      : 'N/A',
+                                  style: const TextStyle(fontSize: 12),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ),
+                          ),
+                          DataCell(Text('$totalItem item')),
                           DataCell(
                             Text(
                               controller.formatCurrency(

@@ -30,7 +30,7 @@ class LaporanController extends GetxController {
       case 'frontliner':
         return ['penjualan', 'penjualan_tertinggi', 'penjualan_terendah'];
       case 'kepalatokokios':
-        return ['waste', 'purchase_order'];
+        return ['waste', 'purchase_order','penjualan', 'penjualan_tertinggi', 'penjualan_terendah'];
       case 'admin':
       case 'pimpinan':
         return ['waste', 'purchase_order', 'penjualan'];
